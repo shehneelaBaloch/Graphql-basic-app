@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>GraphQL Simple Frontend</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+    }
+    input {
+      padding: 8px;
+      margin-bottom: 10px;
+      width: 250px;
+    }
+    button {
+      padding: 8px 15px;
+      cursor: pointer;
+    }
+    .user {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🚀 GraphQL Frontend (index.html)</h1>
+
+  <h2>Add User</h2>
+  <input id="name" placeholder="Name" /><br />
+  <input id="email" placeholder="Email" /><br />
+  <button onclick="addUser()">Add User</button>
+
+  <hr />
+
+  <h2>Users List</h2>
+  <div id="users"></div>
+
+  <script>
+    const API_URL = "http://localhost:4000/graphql";
+
+    // 🔹 FETCH USERS (GraphQL QUERY)
+    async function fetchUsers() {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          query: `
+            query {
+              users {
+                id
+                name
+                email
+              }
+            }
+          `
+        })
+      });
+
+      const result = await res.json();
+      const usersDiv = document.getElementById("users");
+      usersDiv.innerHTML = "";
+
+      result.data.users.forEach(user => {
+        const div = document.createElement("div");
+        div.className = "user";
+        div.innerText = `👉 ${user.name} (${user.email})`;
+        usersDiv.appendChild(div);
+      });
+    }
+
+    // 🔹 ADD USER (GraphQL MUTATION)
+    async function addUser() {
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+
+      if (!name || !email) {
+        alert("Please fill all fields");
+        return;
+      }
+
+      await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          query: `
+            mutation {
+              addUser(name: "${name}", email: "${email}") {
+                id
+                name
+              }
+            }
+          `
+        })
+      });
+
+      document.getElementById("name").value = "";
+      document.getElementById("email").value = "";
+
+      fetchUsers(); // refresh list
+    }
+
+    // Load users on page load
+    fetchUsers();
+  </script>
+
+</body>
+</html>
